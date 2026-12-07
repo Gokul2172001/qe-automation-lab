@@ -1,0 +1,28 @@
+services:
+  postgres:                          # service name = hostname on the network
+    image: postgres:16               # same image you used by hand
+    environment:                     # same as -e flags
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: qe
+    volumes:                         # same as -v flags
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"                  # laptop:container
+
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Asia/Kolkata
+      - WEBHOOK_URL=http://localhost:5678/
+    volumes:
+      - n8ndata:/home/node/.n8n      # workflows and credentials
+    depends_on:
+      - postgres
+
+volumes:                             # declares the named volumes used above
+  pgdata:
+  n8ndata:
